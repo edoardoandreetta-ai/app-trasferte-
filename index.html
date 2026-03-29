@@ -1,0 +1,232 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2487.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'; min-height: 15.0px}
+  </style>
+</head>
+<body>
+<p class="p1">import { useState, useEffect } from "react";</p>
+<p class="p1">import { Card, CardContent } from "@/components/ui/card";</p>
+<p class="p1">import { Button } from "@/components/ui/button";</p>
+<p class="p1">import { Input } from "@/components/ui/input";</p>
+<p class="p1">import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";</p>
+<p class="p2"><br></p>
+<p class="p1">const HOURLY_RATE = 18.09;</p>
+<p class="p1">const OVERTIME_RATE = 22.62;</p>
+<p class="p1">const SATURDAY_RATE = 27.14;</p>
+<p class="p2"><br></p>
+<p class="p1">const TRAVEL_RATES = {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>under200: 5.16,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>over200: 10.33,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>early: 4.65,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>late: 4.65,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>overnight: 15.49,</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">const WORK_REASONS = ["Manutenzione", "Installazione", "Assistenza", "Sopralluogo"];</p>
+<p class="p2"><br></p>
+<p class="p1">function calculateHours(start, end) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!start || !end) return 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const s = new Date(`1970-01-01T${start}`);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const e = new Date(`1970-01-01T${end}`);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (e - s) / 1000 / 60 / 60;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">export default function App() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [user, setUser] = useState(localStorage.getItem("user") || "");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [days, setDays] = useState(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const saved = localStorage.getItem("days");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return saved ? JSON.parse(saved) : [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem("days", JSON.stringify(days));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [days]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const login = (name) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem("user", name);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setUser(name);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const addDay = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setDays([...days, { date: "", client: "", reason: "", start: "", breakStart: "", breakEnd: "", end: "", km: 0, travel: { under200: false, over200: false, early: false, late: false, overnight: false } }]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const updateDay = (i, key, value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const newDays = [...days];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>newDays[i][key] = value;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setDays(newDays);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const timbra = (i, type) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const now = new Date().toTimeString().slice(0,5);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>updateDay(i, type, now);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const calculateDay = (day) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const totalHours = calculateHours(day.start, day.end) - calculateHours(day.breakStart, day.breakEnd);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const d = new Date(day.date);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const isSaturday = d.getDay() === 6;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const isSunday = d.getDay() === 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let base = Math.min(8, totalHours);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let overtime = Math.max(0, totalHours - 8);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let pay = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (isSaturday) pay = totalHours * SATURDAY_RATE;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>else if (!isSunday) pay = base * HOURLY_RATE + overtime * OVERTIME_RATE;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let travel = Object.keys(day.travel).reduce((sum, k) =&gt; day.travel[k] ? sum + TRAVEL_RATES[k] : sum, 0);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>return { totalHours, pay, travel, isSaturday, isSunday };</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 📊 Dashboard dati mensili</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const monthlyData = days.map(d =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const res = calculateDay(d);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>date: d.date,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ore: res.totalHours,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>euro: res.pay,</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 📅 Report annuale</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const annual = days.reduce((acc, d) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const res = calculateDay(d);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>acc.hours += res.totalHours || 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>acc.pay += res.pay || 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>acc.travel += res.travel || 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>acc.km += Number(d.km || 0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return acc;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, { hours: 0, pay: 0, travel: 0, km: 0 });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!user) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-10 text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1 className="text-2xl mb-4"&gt;Login Dipendente&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;Input placeholder="Nome" onKeyDown={(e)=&gt; e.key==='Enter' &amp;&amp; login(e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="p-6 grid gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1 className="text-2xl font-bold"&gt;Dashboard - {user}&lt;/h1&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const exportExcel = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const XLSX = await import("xlsx");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const data = days.map(d =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const res = calculateDay(d);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Data: d.date,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Cliente: d.client,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Ore: res.totalHours.toFixed(2),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>"€ Lavoro": res.pay.toFixed(2),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>"€ Trasferta": res.travel.toFixed(2),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>KM: d.km</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ws = XLSX.utils.json_to_sheet(data);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const totals = days.reduce((acc, d) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const r = calculateDay(d);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>acc.ore += r.totalHours || 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>acc.euro += r.pay || 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>acc.trasferta += r.travel || 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>acc.km += Number(d.km || 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return acc;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}, { ore:0, euro:0, trasferta:0, km:0 });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>XLSX.utils.sheet_add_json(ws, [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ Data: "TOTALI", Ore: totals.ore.toFixed(2), "€ Lavoro": totals.euro.toFixed(2), "€ Trasferta": totals.trasferta.toFixed(2), KM: totals.km }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>], { skipHeader: true, origin: -1 });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const wb = XLSX.utils.book_new();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>XLSX.utils.book_append_sheet(wb, ws, "Report Mensile");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>XLSX.writeFile(wb, "report_mensile.xlsx");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* DASHBOARD */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;Card&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2 className="font-bold mb-2"&gt;Grafico Ore Giorno&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;ResponsiveContainer width="100%" height={200}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;BarChart data={monthlyData}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;XAxis dataKey="date" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;YAxis /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Tooltip /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Bar dataKey="ore" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/BarChart&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/ResponsiveContainer&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/Card&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* REPORT ANNUALE */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;Card&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2 className="font-bold"&gt;Riepilogo Annuale&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;Ore totali: {annual.hours.toFixed(2)}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;€ lavoro: {annual.pay.toFixed(2)}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;€ trasferte: {annual.travel.toFixed(2)}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;KM totali: {annual.km}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/Card&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;Button onClick={addDay}&gt;Aggiungi Giorno&lt;/Button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{days.map((day, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const res = calculateDay(day);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const bg = res.isSunday ? "bg-red-200" : res.isSaturday ? "bg-yellow-200" : "";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;Card key={i} className={`p-4 ${bg}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;CardContent className="grid gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Input type="date" onChange={(e)=&gt;updateDay(i,"date",e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Input placeholder="Cliente" onChange={(e)=&gt;updateDay(i,"client",e.target.value)} /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;select onChange={(e)=&gt;updateDay(i,"reason",e.target.value)}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option&gt;Motivo lavoro&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{WORK_REASONS.map(r =&gt; &lt;option key={r}&gt;{r}&lt;/option&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/select&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="flex gap-2 flex-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button onClick={()=&gt;timbra(i,"start")}&gt;Inizio&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button onClick={()=&gt;timbra(i,"breakStart")}&gt;Pausa Inizio&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button onClick={()=&gt;timbra(i,"breakEnd")}&gt;Pausa Fine&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button onClick={()=&gt;timbra(i,"end")}&gt;Fine&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="grid grid-cols-2 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.start || ""} onChange={(e)=&gt;updateDay(i,"start",e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.end || ""} onChange={(e)=&gt;updateDay(i,"end",e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.breakStart || ""} onChange={(e)=&gt;updateDay(i,"breakStart",e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.breakEnd || ""} onChange={(e)=&gt;updateDay(i,"breakEnd",e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Input type="number" placeholder="KM" onChange={(e)=&gt;updateDay(i,"km",e.target.value)} /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Ore: {res.totalHours.toFixed(2)} | €: {res.pay.toFixed(2)} | Trasferta: {res.travel.toFixed(2)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/Card&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+</body>
+</html>
